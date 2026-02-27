@@ -1,0 +1,153 @@
+Repository: https://github.com/dolthub/doltgresql
+Files: .dockerignore, .github, .gitignore, CODEOWNERS, CONTRIBUTING.md, Dockerfile, LICENSE, README.md, SECURITY.md, cmd, core, docker-entrypoint.sh, dockerREADME.md, flatbuffers, go.mod, go.sum, licenses, postgres, scripts, server, servercfg, staticcheck.conf, testing, utils
+
+--- README CONTENT ---
+# Doltgres is Dolt for Postgres!
+
+
+
+From the creators of [Dolt](https://www.doltdb.com), the world's first version controlled SQL
+database, comes [Doltgres](https://www.doltgres.com), the Postgres-flavored version of Dolt. It's a
+SQL database that you can branch and merge, fork and clone, push and pull just like a Git
+repository. Connect to your Doltgres server just like any Postgres database to read or modify schema
+and data. Version control functionality is exposed in SQL via system tables, functions, and
+procedures.
+
+Git versions file, Doltgres versions tables. It's like Git and Postgres had a baby.
+
+# Doltgres is Beta
+
+[Doltgres is now Beta quality](https://dolthub.com/blog/2025-04-16-doltgres-goes-beta/), which means
+it's ready for your production use case. There will be bugs and missing features, but [we can fix
+most of them in 24 hours](https://www.dolthub.com/blog/2024-05-15-24-hour-bug-fixes/) if you [file
+an issue](https://github.com/dolthub/doltgresql/issues).
+
+The wait is over! Now is the time to [try out Doltgres](#getting-started) and let us know what you
+think. Import your existing Postgres database into Doltgres with `pg_dump` and `psql`, and let us
+know if anything doesn't work.
+
+If you're excited about this project, you can also help speed it along in a few other ways:
+
+- Star this repo
+- Create [issues](https://github.com/dolthub/doltgresql/issues) if you find bugs
+- Create [issues](https://github.com/dolthub/doltgresql/issues) for missing functionality you want
+- Contribute code for features you want (see the [Contribution
+  Guide](https://github.com/dolthub/doltgresql/blob/main/CONTRIBUTING.md))
+- Tell your friends and colleagues
+
+# Full Documentation
+
+Doltgres has a [documentation website](https://docs.doltgres.com) with extensive documentation.
+
+# Installation
+
+To install Doltgres on Linx or Mac based systems run this command in your terminal:
+
+```
+sudo bash -c 'curl -L https://github.com/dolthub/doltgresql/releases/latest/download/install.sh | bash'
+```
+
+This will download the latest doltgres release and put it in `/usr/local/bin/`, which is probably on
+your `$PATH`.
+
+## Windows
+
+Download the latest Microsoft Installer (`.msi` file) in
+[releases](https://github.com/dolthub/doltgresql/releases) and run it.
+
+## Docker
+
+Doltgres publishes an official Docker image on every release:
+
+* [dolthub/doltgresql](https://hub.docker.com/r/dolthub/doltgresql)
+
+Run it on your local Docker like this:
+
+```bash
+$ docker run -e DOLTGRES_PASSWORD=myPassword -p 5432:5432 dolthub/doltgresql:latest
+```
+
+## Building From Source
+
+To produce a binary from source code, run `./scripts/build.sh`.
+
+# Getting Started
+
+1. Run `doltgres`. This will create a `postgres` user and a `postgres` database in the current
+directory. The default password will be `password`, just like in Postgres. You can use a
+`config.yaml` file or set the `DOLTGRES_DATA_DIR` environment variable to use a different directory
+for your databases.
+
+You can change the name and password of the super-user by setting the `DOLTGRES_USER` and
+`DOLTGRES_PASSWORD` environment variables before running `doltgres` for the first time.
+
+```bash
+$ doltgres
+INFO[0000] Server ready. Accepting connections.
+```
+
+2. Install Postgres to get the `psql` tool. I used Homebrew to install Postgres on my Mac.  This
+requires I manually add `/opt/homebrew/opt/postgresql@15/bin` to my path. We only need Postgres in
+order to use `psql`, so feel free to skip this step if you already have `psql`, or if you have
+another Postgres client you use instead.
+
+```
+export PATH="/opt/homebrew/opt/postgresql@15/bin:$PATH"
+```
+
+3. Open a new terminal. Connect with the following command: `PGPASSWORD=password psql -h localhost
+-U postgres`. This will connect to the `postgres` database with the `postgres` user.
+
+```bash
+$ PGPASSWORD=password psql -h localhost
+psql (15.4 (Homebrew), server 15.0)
+Type "help" for help.
+
+postgres=>
+```
+
+4. Create a `getting_started` database. Create the `getting_started` example tables.
+
+```sql
+postgres=> create database getting_started;
+--
+(0 rows)
+
+postgres=> \c getting_started;
+psql (15.4 (Homebrew), server 15.0)
+You are now connected to database "getting_started" as user "postgres".
+getting_started=> create table employees (
+    id int8,
+    last_name text,
+    first_name text,
+    primary key(id));
+--
+(0 rows)
+
+getting_started=> create table teams (
+    id int8,
+    team_name text,
+    primary key(id));
+--
+(0 rows)
+
+getting_started=> create table employees_teams(
+    team_id int8,
+    employee_id int8,
+    primary key(team_id, employee_id),
+    foreign key (team_id) references teams(id),
+    foreign key (employee_id) references employees(id));
+--
+(0 rows)
+
+getting_started=> \d
+              List of relations
+ Schema |      Name       | Type  |  Owner
+--------+-----------------+-------+----------
+ public | employees       | table | postgres
+ public | employees_teams | table | postgres
+ public | teams           | table | postgres
+(3 rows)
+```
+
+5. Make a Dolt 

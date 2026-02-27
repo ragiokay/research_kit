@@ -1,0 +1,141 @@
+Repository: https://github.com/nuno-faria/tetris-sql
+Files: LICENSE, README.md, demo.gif, game.sql, input.py, space.png
+
+--- README CONTENT ---
+# Tetris-SQL
+
+A complete implementation of Tetris in a SQL query.
+
+![](demo.gif)
+
+(The initial delay is caused by Postgres optimizing the plan with JIT compilation. This can be disabled with `SET jit = off`.)
+
+## Usage
+
+
+### Installing
+
+- Requirements:
+  - A PostgreSQL server (tested with versions 10 to 18).
+  - Python3 with the `psycopg2` extension installed.
+  - A terminal. Tested with:
+    - Windows Terminal >= v1.22 (previous versions cause the render to flicker)
+    - Windows CMD
+    - GNOME Terminal (tested with Ubuntu 24.04)
+    - iTerm2 (MacOS)
+    - Terminal (MacOS)
+
+- Installing everything with Docker:
+    - Postgres container:
+    ```shell
+    docker run --name pg -p 5432:5432 -d -e POSTGRES_PASSWORD=postgres postgres:18
+    ```
+
+    - Installing `psycopg2` directly in the `pg` container:
+    ```shell
+    docker exec pg apt update
+    docker exec pg apt install -y python3-psycopg2
+    ```
+
+    - Copying the code to the container:
+    ```shell
+    git clone https://github.com/nuno-faria/tetris-sql
+    docker cp tetris-sql pg:tetris-sql
+    docker exec pg chmod +x ./tetris-sql/input.py
+    ```
+
+
+### Running
+
+1. In one terminal, run the `input.py` script:
+   - If using Docker:
+       ```shell
+       docker exec -it pg ./tetris-sql/input.py
+       ```
+
+   - If running Python locally:
+       ```shell
+       python3 input.py [-h] [-H HOST] [-P PORT] [-d DB] [-u USER] [-p PASSWORD]
+       ```
+
+
+2. In another terminal, run the Tetris query:
+    ```shell
+    docker exec pg psql -U postgres -f tetris-sql/game.sql
+    ```
+
+3. Switch to the input terminal to play the game.
+
+
+## Implementation details
+
+### PGConf.EU Talk
+
+The implementation details of this project have been presented at PGConf.EU 2025. The presentation slides can be viewed at https://nuno-faria.github.io/papers/tetris-sql.pdf.
+
+### Structure
+
+The code is structured into two components:
+   -  [game.sql](game.sql) - contains the SQL implementation of Tetris, as well as some prerequisites.
+   -  [input.py](input.py) - converts user inputs into SQL commands. Details on why a separate script is needed are provided later.
+
+### Game loop
+
+While SQL is a powerful declarative language to query and modify data, it is not designed for general programming tasks. However, since the introduction of recursive Common Table Expressions (CTEs) in [SQL:1999](https://en.wikipedia.org/wiki/SQL:1999#Common_table_expressions_and_recursive_queries), SQL became a [Turing complete language](https://wiki.postgresql.org/wiki/Cyclic_Tag_System). Informally, this means that, in theory, we can implement "any" algorithm in it. Complex examples of recursive CTEs include the [Mandelbrot set](https://wiki.postgresql.org/wiki/Mandelbrot_set), a [3D rendering engine](https://observablehq.com/@pallada-92/sql-3d-engine), a [ray tracer](https://github.com/chunky/sqlraytracer), and even a [GPT](https://github.com/quassnoi/explain-extended-2024).
+
+Recursive CTEs contain two terms: the *non-recursive term*, which generates the initial row of the query; and the *recursive term*, which can be executed one or more times, referring each time to the previous generated row. For example, here is a simple recursive CTE that generates numbers from 1 to 5.
+
+```sql
+WITH RECURSIVE t(i) AS (
+    -- non-recursive term
+    SELECT 1
+    UNION ALL
+    -- recursive term
+    SELECT i + 1 -- takes i of the previous row and adds 1
+    FROM t -- self-reference that enables recursion
+    WHERE i < 5 -- when i = 5, the CTE stops
+)
+SELECT *
+FROM t;
+
+ i
+----
+  1
+  2
+  3
+  4
+  5
+(5 rows)
+```
+
+Recursive CTEs are thus the main feature powering the implementation, allowing us to build a game loop. To implement a game loop for Tetris, we can write a CTE with the following structure:
+
+```sql
+WITH RECURSIVE main AS (
+    -- initialize the state
+    SELECT ...
+    UNION ALL
+    -- read input -> update state -> render game
+    SELECT ...,
+        -- sleep a certain amount to meet a target frame rate,
+        -- otherwise the loop executes as fast as possible
+        pg_sleep(...)
+    FROM main, ...
+    -- condition to stop the game
+    WHERE NOT game_over
+)
+...
+```
+
+
+### Output
+
+While a client such as `psql` already handles the output of a SQL query's result set, we cannot rely on it to render the game. The main reason is that, at least in Postgres, recursive CTEs only return the result once the loop completes. For instance, if we took the CTE that generates a sequence of numbers and removed the stop condition, the query would hang and not show any output, unlike an infinite loop + print in a language such as C.
+
+Luckily, Postgres provides the ability to log information using the `RAISE NOTICE` command, which is also written to the standard output in `psql`. Thus, rendering the game is done as follows:
+
+```sql
+-- function that executes RAISE NOTICE for some string.
+-- since the RAISE command is not available in regular SQL code,
+-- this is the one time where a PlpgSQL function is required.
+CREATE OR REPLACE FUNCTION no

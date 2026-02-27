@@ -1,0 +1,131 @@
+Repository: https://github.com/EffectiveAF/effective
+Files: .env, .eslintrc, .gitignore, .nvmrc, .prettierrc, .travis.yml, BREAKING_CHANGES.md, Gopkg.lock, Gopkg.toml, LICENSE.md, README.md, db, debian_install.sh, docker-compose.yml, email.go, email_templates.go, install_linux.sh, json.go, package.json, public, pursuance.go, server.go, server_test.go, src, static.json, types.go, vendor
+
+--- README CONTENT ---
+# Effective.af
+
+![Task hierarchy](https://user-images.githubusercontent.com/139603/50059966-96bdc800-0142-11e9-8f76-238f3012d877.png)
+
+---
+
+## What is Effective?
+
+Effective is open source software for effectively organizing groups
+and individuals to achieve a shared mission.
+
+At its core, **Effective is end-to-end encrypted task management
+software designed to facilitate mass collaboration/coordination**, and
+that has a number of unique features.
+
+
+### The Big Picture
+
+The short-term goal is for Effective to enable participants to: create
+a **project** with a name and mission, create a **hierarchy of tasks**
+that build up to the achievement of that mission, **invite others by URL**
+(without requiring invitees to hand over their email address to the
+server), optionally **invite others into specific roles** (with a
+title and associated task list), ask for help or clarify the assigned
+tasks in **per-task chat rooms**, attach **files and documents** to
+tasks, **get summoned** when relevant events occur (e.g., when you are
+assigned a task, or when mentioned), receive **social recognition**
+for contributions (via karma points), and **assign tasks _to other projects_**
+in this ecosystem in order to harness its collective expertise and
+desire to change the world.
+
+Effective can be used for a great many things.  But we, its creators,
+have certain interests.  Specifically, we are focused on organizing
+activists, non-profits, and projects tackling grand challenges in
+order to help solve serious problems we face as a society and fight
+for a better future for all.
+
+In addition to fighting for this more prosperous future, we aim to
+confront and correct, via an energetic, global network of
+forward-thinking individuals, the injustices imposed on society by
+criminalized institutions the world over.
+
+To learn more, please see https://effective.af/ or follow us
+on Twitter at [@EffectiveAF](https://twitter.com/EffectiveAF/).
+
+_See the next section to learn more about what else makes Effective unique, or look below that for how to run or contribute to the software yourself._
+
+
+## Software components: Effective and LeapChat
+
+The software that makes up Effective has 2 major features/components:
+**task management** and **secure chat**.
+
+The task management functionality can be found at
+https://github.com/EffectiveAF/effective .  This `effective` repo
+uses LeapChat (currently via an iframe, though this will change);
+LeapChat can be found in its own GitHub repo at
+https://github.com/cryptag/leapchat .
+
+So, to be clear, we have:
+
+1. [**Effective**](https://github.com/EffectiveAF/effective) --
+(soon-to-be) end-to-end encrypted task management optimized for large
+numbers of participants (especially volunteers), and
+
+2. [**LeapChat**](https://github.com/cryptag/leapchat) -- end-to-end
+encrypted chat in the browser (which we've already launched; see
+[LeapChat.org](https://www.leapchat.org/)).
+
+
+### The Interplay Between Chat and Task Management
+
+Each project has many associated tasks. Each task has its own
+LeapChat room attached to it for discussing the details of what should
+be done, how best to achieve that task, etc.
+
+
+## Unique Features
+
+Aside from the unique aspects mentioned above, here are some features
+that differentiate Effective from other task management-centric
+software:
+
+
+#### Task/Participant Auto-pairing and Recruitment by Skill Set
+
+(Future feature)
+
+When you have a non-trivial number of people participating in a
+project, they're not going to know each other's skill sets, and
+therefore won't know who they should assign a task that they think
+_someone_ should complete, or that they personally need done as a
+sub-task of whatever they are working on.
+
+_Other task management systems do not scale_ in the ways we need them
+to.
+
+In Effective, when a new task is created and the skills necessary to
+complete it are specified (by tag), participants within that task's
+project who have all of the requisite skills will be notified and
+asked if they'd like to be the assignee.  (Users will add their skills
+to their respective profiles so that this pairing can occur.)
+
+We'll also build in skill-based recruitment that lets users request
+help from users who are on the same _server_ as the project you're
+recruiting from and who have opted into creating a server-wide profile
+that includes their skills and interests.
+
+
+#### Assigning Tasks to Other Projects
+
+Other systems think it terms of _teams_.  What is a team?  A small
+group of closely-knit people who know each other's names, skill sets,
+and so on.  But a team is also a silo cut off from the rest of the
+world.
+
+Effective does not see the world this way.  By enabling projects to
+assign tasks _to other projects_, we are enabling a federation of
+politically-aligned organizations/groups/projects asking each other
+for help, perhaps specializing within the ecosystem, and offering
+their unique talents and knowledge to other projects with whom they
+partner.
+
+
+#### Automatic Task Reassignment
+
+(Fu

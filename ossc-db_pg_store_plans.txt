@@ -1,0 +1,4 @@
+Repository: https://github.com/ossc-db/pg_store_plans
+Files: .github, LICENSE, Makefile, SPECS, docs, expected, json2sql.pl, makeplanfile.sql, pg_store_plans--1.9.sql, pg_store_plans.c, pg_store_plans.control, pgsp_explain.c, pgsp_explain.h, pgsp_json.c, pgsp_json.h, pgsp_json_int.h, pgsp_json_text.c, pgsp_json_text.h, pgsp_token_types.h, regress.conf, sql
+
+--- README CONTENT ---

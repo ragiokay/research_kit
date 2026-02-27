@@ -1,0 +1,5 @@
+Repository: https://github.com/andrey-utkin/taskdb
+Files: LICENSE, README.md, bin, doc, share
+
+--- README CONTENT ---
+[Please visit project wiki](https://github.com/andrey-utkin/taskdb/wiki)

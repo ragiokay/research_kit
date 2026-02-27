@@ -1,0 +1,61 @@
+Repository: https://github.com/debate-map/app
+Files: .cargo, .env.template, .github, .gitignore, .vscode, .yarn, .yarnrc.yml, Cargo.lock, Cargo.toml, Docs, LICENSE, Others, Packages, Pulumi.prod.yaml, Pulumi.yaml, PulumiOutput_Public.json, README.md, Scripts, Tilt, eslint.config.mjs, package-scripts.js, package.json, rust-toolchain.toml, rustfmt.toml, templateBase.dockerignore, tsconfig.base.json, yarn.lock
+
+--- README CONTENT ---
+# Debate Map
+
+Monorepo for the client, server, etc. of the Debate Map website ([debatemap.app](https://debatemap.app)).
+
+# Overview
+
+The [Debate Map](https://debatemap.app) project is a web platform aimed at improving the efficiency of discussion and debate. It's crowd-sourced and open-source, and welcomes reader contributions.
+
+Its primary improvements are (in short):
+* Restructuring dialogue to make use of both dimensions.
+* Breaking down lines of reasoning into single-sentence "nodes".
+* Providing rich tools that operate on those nodes -- such as rating, tagging, statistical analysis, and belief-tree sharing and comparison.
+
+The maps are constructed from "claims" (gray), and "arguments" (green and red) which support/oppose those claims. This structure cuts down on reading time, and lets us focus on the underlying chains of reasoning instead of parsing statement meanings and connections.
+
+For more information, visit the website at: <https://debatemap.app>
+
+# Contributing
+
+Areas where help would be welcome:
+* Completing development tasks in TypeScript (frontend) or Rust (backend). You can find a [structured view here](https://github.com/orgs/debate-map/projects/1/views/1), or the unstructured [list of tasks/issues here](https://github.com/debate-map/app/issues).
+* Contributing to the content on the debate-map website. (eg. expanding existing maps, creating new ones, improving phrasing or organization, voting on existing claims/arguments)
+* Assisting with creation of videos demonstrating site functionality and usefulness. (whether creating your own, or getting in touch to assist with a video-series I'm working on for YouTube)
+* Providing feedback on the site (or general direction of debate-mapping tools) by joining the [Canonical Debate Lab slack server](https://join.slack.com/t/canonicaldebatelab/shared_invite/zt-408acfmb-qhowbidwY0aKaET7wP_IEQ). (Debate Map is one of several projects associated with the CDL group)
+
+# Associated projects
+
+### Society Library
+
+Development of Debate Map is partially supported by [The Society Library](https://www.societylibrary.org), which is co-developing a separate infrastructural standard within Debate Map for its use.
+
+# Freeform documentation
+
+* [**Quick start**](https://github.com/debate-map/app/tree/main/Docs/QuickStart.md) (new devs should start here)
+* [Coding style](https://github.com/debate-map/app/tree/main/Docs/CodingStyle.md)
+* [General conventions](https://github.com/debate-map/app/tree/main/Docs/GeneralConventions.md)
+* [Authentication](https://github.com/debate-map/app/tree/main/Docs/Authentication.md) (outdated)
+* [Access policies](https://github.com/debate-map/app/tree/main/Docs/AccessPolicies.md) (slightly outdated)
+* [User reputation](https://github.com/debate-map/app/tree/main/Docs/UserReputation.md) (ideas phase)
+* [Node revisions](https://github.com/debate-map/app/tree/main/Docs/NodeRevisions.md) (outdated)
+* [Migration notes](https://github.com/debate-map/app/tree/main/Docs/MigrationNotes.md)
+* [Package code-syncing](https://github.com/debate-map/app/tree/main/Docs/PackageCodeSyncing.md)
+* [Local dependency changes](https://github.com/debate-map/app/tree/main/Docs/LocalDependencyChanges.md)
+* [Compilation speed](https://github.com/debate-map/app/tree/main/Docs/CompilationSpeed.md)
+* [Common issues](https://github.com/debate-map/app/tree/main/Docs/CommonIssues.md)
+
+# Packages
+
+* [client](https://github.com/debate-map/app/tree/main/Packages/client): Frontend code that runs in the browser; connects to the `app-server` pod. (and the `monitor-backend` pod, if the user is an admin) \[TypeScript]
+* [web-server](https://github.com/debate-map/app/tree/main/Packages/web-server): Serves the static frontend files for the website -- see "client" package above. \[Rust]
+* [app-server](https://github.com/debate-map/app/tree/main/Packages/app-server): Serves database queries and backend commands. \[Rust]
+* [monitor-client](https://github.com/debate-map/app/tree/main/Packages/monitor-client): Frontend code for `debatemap.app/monitor`; see `monitor-backend` for more info. \[TypeScript]
+* [monitor-backend](https://github.com/debate-map/app/tree/main/Packages/monitor-backend): Backend code for `debatemap.app/monitor`, which is meant for admin-related functionality, and has several unique design goals (see [here](https://github.com/debate-map/app/tree/main/Packages/monitor-backend#design-goals)). \[Rust]
+* [js-common](https://github.com/debate-map/app/tree/main/Packages/js-common): Code shared between JS packages in repo, mainly holding the JS versions of the DB data-structures. \[TypeScript]
+* [web-vcore](https://github.com/debate-map/app/tree/main/Packages/web-vcore): Some common frontend code; shared between various packages. (both in and out of repo) \[TypeScript]
+* [load-tester](https://github.com/debate-map/app/tree/main/Packages/load-tester): Load/stress testing scripts, to run with k6 on a local DM cluster/instance.
+* [deploy](https://github.com/debate-map/app/tree

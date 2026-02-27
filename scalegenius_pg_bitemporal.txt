@@ -1,0 +1,17 @@
+Repository: https://github.com/scalegenius/pg_bitemporal
+Files: .DS_Store, .circleci, LICENSE, Makefile, README.md, build, circle.yml, docs, relationships.sql.lit, sql, tests, tutorial
+
+--- README CONTENT ---
+# pg\_bitemporal 
+
+## Project Tools
+
+* pg\_prove 
+  Perl package TAP::Parser::SourceHandler::pgTAP
+  https://github.com/theory/tap-parser-sourcehandler-pgtap
+* pgtap 
+  http://pgtap.org/
+* lit  
+  https://github.com/cdosborn/lit
+
+

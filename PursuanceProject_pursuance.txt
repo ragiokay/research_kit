@@ -1,0 +1,123 @@
+Repository: https://github.com/PursuanceProject/pursuance
+Files: .env, .eslintrc, .gitignore, .nvmrc, .prettierrc, .travis.yml, Gopkg.lock, Gopkg.toml, LICENSE.md, README.md, db, debian_install.sh, docker-compose.yml, email.go, email_templates.go, install_linux.sh, json.go, package.json, public, pursuance.go, server.go, server_test.go, src, static.json, types.go, vendor
+
+--- README CONTENT ---
+# Pursuance
+---
+
+## What is Pursuance?
+
+Pursuance is open source software for effectively organizing groups
+and individuals to achieve a shared mission.
+
+At its core, **Pursuance is end-to-end encrypted task management software designed to facilitate mass collaboration/coordination**,
+and that has a number of unique features.
+
+
+### The Big Picture
+
+Pursuance enables participants to: create action-oriented groups
+called "pursuances", securely discuss how best to achieve their
+mission, rapidly record strategies and ideas in an actionable form
+(namely as tasks), divvy up those tasks among one other, share files
+and documents, get summoned when relevant events occur (e.g., when
+they are assigned a task, or when mentioned), request help from
+others, receive social recognition for their contributions (via karma
+points), and to delegate tasks _to other pursuances_ in this ecosystem
+in order to harness its collective intelligence, passion, and
+expertise.
+
+Pursuance can be used for a great many things.  But we, its creators,
+have certain interests. Specifically, we are focused on organizing
+activists, journalists, and non-profits in order to help solve serious
+problems we face as a society -- the surveillance state, the police
+state, the drug war, and many more.
+
+**Fundamentally, we aim to confront and correct, via an energetic, global network of forward-thinking individuals, the injustices imposed on society by criminalized institutions the world over.**
+
+To learn more, please see https://pursuanceproject.org/ or follow us
+on Twitter at [@PursuanceProj](https://twitter.com/PursuanceProj/).
+
+_See the next section to learn more about what makes Pursuance unique, or look below that for how to run or contribute to the software yourself._
+
+
+## Software components: LeapChat and Pursuance
+
+The software that makes up the Pursuance System has 2 major
+features/components: **secure chat**, and **task management**.
+
+The task management functionality can be found at
+https://github.com/PursuanceProject/pursuance .  This `pursuance` repo
+uses LeapChat (currently via an iframe, though this will change);
+LeapChat can be found in its own GitHub repo at
+https://github.com/cryptag/leapchat .
+
+So, to be clear, we have:
+
+1. [**LeapChat**](https://github.com/cryptag/leapchat) -- end-to-end
+encrypted chat in the browser (which we've already launched; see
+[LeapChat.org](https://www.leapchat.org/)), and
+
+2. [**Pursuance**](https://github.com/PursuanceProject/pursuance) --
+end-to-end encrypted task management optimized for large groups of
+volunteers.
+
+
+### The Interplay Between Chat and Task Management
+
+Each pursuance has many associated tasks. Each task has its own
+LeapChat room attached to it for discussing the details of what should
+be done, how best to achieve that task, etc.
+
+
+## Unique Features
+
+Aside from the unique aspects mentioned [on our June-July 2018 Kickstarter campaign](https://www.kickstarter.com/projects/85883596/barrett-browns-pursuance-project), here are some features that differentiate
+the Pursuance System from other task management-centric software:
+
+
+#### Task/Participant Auto-pairing and Recruitment by Skill Set
+
+When you have a non-trivial number of people participating in a
+pursuance, they're not going to know each other's skill sets, and
+therefore won't know who they should assign a task that they think
+_someone_ should complete, or that they personally need done as a
+sub-task of whatever they are working on.
+
+_Other task management systems do not scale_ in the ways we need them
+to.
+
+In Pursuance, when a new task is created and the skills necessary to
+complete it are specified (by tag), participants within that task's
+pursuance who have all of the requisite skills will be notified and
+asked if they'd like to be the assignee.  (Users will add their skills
+to their respective profiles so that this pairing can occur.)
+
+We'll also build in skill-based recruitment that lets users request
+help from users who are on the same _server_ as the pursuance you're
+recruiting from and who have opted into creating a server-wide profile
+that includes their skills and interests.
+
+
+#### Assigning Tasks to Other Pursuances
+
+Other systems think it terms of _teams_.  What is a team?  A small
+group of closely-knit people who know each other's names, skill sets,
+and so on.  But a team is also a silo cut off from the rest of the
+world.
+
+Pursuance does not see the world this way.  By enabling pursuances to
+assign tasks _to other pursuances_, we are enabling a federation of
+politically-aligned organizations/groups/projects asking each other
+for help, perhaps specializing within the ecosystem, and offering
+their unique talents and knowledge to other pursuances with whom they
+partner.
+
+
+#### Automatic Task Reassignment
+
+Volunteers are flaky. Someone will often volunteer for a task, or
+otherwise have a task assigned to them, and not do it.
+
+When a task's assignee hasn't made recent progress, Pursuance will
+either ask the task's creator or review

@@ -1,0 +1,159 @@
+Repository: https://github.com/glific/glific
+Files: .buildpacks, .check.exs, .codebeatignore, .codebeatsettings, .coderabbit.yaml, .credo.exs, .dialyzer_ignore.exs, .dockerignore, .doctor.exs, .formatter.exs, .gigalixir, .github, .gitignore, .iex.exs, .profile.d, .sobelow-conf, .sobelow-skips, .tool-versions, Aptfile, CHANGELOG.md, CODE_OF_CONDUCT.md, CONTRIBUTING.md, CONTRIBUTORS.md, Dockerfile, LICENSE, OSS.md, README.md, TODO.md, _config.yml, api.docs, assets, build_scripts, buildspec.yml.sample, codecov.yml, config, coveralls.json, docker-compose.yaml, elixir_buildpack.config, lib, mix.exs, mix.lock, phoenix_static_buildpack.config, priv, rel, test
+
+--- README CONTENT ---
+# Glific - Two Way Open Source Communication Platform
+
+[![License: AGPL v3](https://img.shields.io/badge/License-AGPL%20v3-blue.svg)](https://www.gnu.org/licenses/agpl-3.0)
+![](https://github.com/glific/glific/workflows/Continuous%20Integration/badge.svg)
+[![Code coverage badge](https://img.shields.io/codecov/c/github/glific/glific/master.svg)](https://codecov.io/gh/glific/glific/branch/master)
+[![Glific on hex.pm](https://img.shields.io/hexpm/v/glific.svg)](https://hexdocs.pm/glific/)
+![GitHub issues](https://img.shields.io/github/issues-raw/glific/glific)
+[![Discord](https://img.shields.io/discord/717975833226248303.svg?label=&logo=discord&logoColor=ffffff&color=7389D8&labelColor=6A7EC2)](https://discord.gg/MVf2KF)
+[![codebeat badge](https://codebeat.co/badges/dd951390-5f51-4c98-bddc-0b618bdb43fd)](https://codebeat.co/projects/github-com-glific-glific-master)
+[![Commits](https://img.shields.io/github/commit-activity/m/glific/glific)](https://img.shields.io/github/commit-activity/m/glific/glific)
+[![Glific](https://img.shields.io/endpoint?url=https://dashboard.cypress.io/badge/simple/ocex65&style=flat&logo=cypress)](https://dashboard.cypress.io/projects/ocex65/runs)
+
+## Table of Contents
+
+* [Pre-requisites](#1-pre-requisites)
+   * [Software Dependencies](#software-dependencies)
+     * [Erlang / Elixir](#erlang--elixir)
+     * [Postgres](#postgres)
+     * [mkcert](#3-install-certificate---use-ssl-for-frontend-and-backend)
+* [External Services](#4-external-services)
+   * [Gupshup](#gupshup)
+   * [Oban](#oban)
+* [Clone Backend Repository](#2-clone-backend-repository)
+* [Install Frontend](#6-install-frontend)
+* [Unit Testing](#8-unit-testing)
+* [Optional - Setup HSM Messaging](#optional---setup-hsm-messaging)
+* [Optional - Using NGROK](#optional---using-ngrok)
+* [Updating Your Instance](#updating-your-instance)
+* [Documentation](#documentation)
+* [Learn More](#learn-more)
+* [Chat With Us](#chat-with-us)
+* [Funders](#funders)
+
+---
+
+## 1. Pre-requisites
+
+### Software Dependencies
+
+#### Erlang / Elixir
+
+Install Elixir using `asdf` (check package versions below).
+For Ubuntu users, you also need to install the `inotify-tools` package:
+
+```bash
+sudo apt install inotify-tools
+```
+
+We tested and developed against the following versions (please check `.tool-versions` in the repository for the latest version we are using):
+
+- erlang : 27.3.3
+- elixir : 1.18.3-otp-27
+
+After installing the `asdf` core, install the Erlang and Elixir plugins:
+
+```bash
+asdf plugin add erlang https://github.com/asdf-vm/asdf-erlang.git
+asdf plugin add elixir https://github.com/asdf-vm/asdf-elixir.git
+```
+
+Install all required versions listed in `.tool-versions` by
+```bash
+asdf install
+```
+
+If you get any warnings for missing packages, just install them using `apt` and try again.
+
+> **Note**: It is important to use `asdf` to install Erlang and Elixir.
+
+> **Note**: Windows users should use WSL (Windows Subsystem for Linux) to install and manage Elixir and Erlang via asdf
+
+#### Postgres
+
+Install from [PostgreSQL official site](https://www.postgresql.org/download/)
+
+Tested with Postgres versions:
+
+* v13.x
+* v14.x
+* v17.x
+
+## 2. Clone Backend Repository
+
+```bash
+git clone git@github.com:glific/glific.git
+```
+
+## 3. Install certificate - Use SSL for frontend and backend
+
+Before completing the install, you need to create an SSL cert. Go to the glific folder in the terminal console, and:
+Install from [mkcert GitHub repo](https://github.com/FiloSottile/mkcert)
+
+To generate a certificate:
+
+```bash
+mkcert --install
+mkcert glific.test api.glific.test
+mkdir priv/cert
+mv glific.test* priv/cert
+cd priv/cert
+ls -1  # Check that glific.test+1-key.pem and glific.test+1.pem exist
+```
+
+Check port 4001:
+```bash
+sudo lsof -n -i:4001 | grep LISTEN
+```
+should return nothing.
+
+Check `host file`:
+```bash
+grep glific /etc/hosts
+```
+If it returns nothing, add these 3 lines to the hosts file:
+```
+127.0.0.1 glific.test
+127.0.0.1 api.glific.test
+127.0.0.1 postgres
+```
+### For Windows, the steps is are as Follows:
+
+```bash
+mkcert --install
+mkcert glific.test api.glific.test
+mkdir priv/cert
+mv glific.test* priv/cert
+cd priv/cert
+dir # Check that glific.test+1-key.pem and glific.test+1.pem exist
+```
+
+Check port 4001:
+```bash
+netstat -ano | findstr :4001
+```
+should return nothing.
+
+Check `host file by type`:
+```bash
+%SystemRoot%\System32\drivers\etc\hosts | findstr glific
+```
+If it returns nothing, add these 3 lines to the hosts file:
+```
+127.0.0.1 glific.test
+127.0.0.1 api.glific.test
+127.0.0.1 postgres
+```
+## 4. External Services
+
+### Gupshup
+Gupshup is a messaging platform that enables bots and businesses to communicate with users over WhatsApp and other channels. In Glific, we use Gupshup to send and receive WhatsApp messages via API integration.
+
+ * Register: [Gupshup Developer](https://www.gupshup.io/developer/home)
+ * Create an app and select Access API
+ * You can name it NewNameHere "GlificTest <-- Bot Name is already in use, then use another one"
+ * Run the following c

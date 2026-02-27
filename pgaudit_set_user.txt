@@ -1,0 +1,120 @@
+Repository: https://github.com/pgaudit/set_user
+Files: .editorconfig, .github, .gitignore, CHANGELOG.md, LICENSE, Makefile, README.md, docbuilder, expected, extension, set_user.control, sql, src, test, updates
+
+--- README CONTENT ---
+# PostgreSQL set_user Extension Module
+
+## Syntax
+
+```
+set_user(text rolename) returns text
+set_user(text rolename, text token) returns text
+set_user_u(text rolename) returns text
+reset_user() returns text
+reset_user(text token) returns text
+set_session_auth(text rolename) returns text
+```
+
+## Inputs
+
+`rolename` is the role to be transitioned to.
+`token` if provided during set_user is saved, and then required to be provided
+again for reset.
+
+## Configuration Options
+
+* Add `set_user` to `shared_preload_libraries` in postgresql.conf.
+
+* Optionally, the following custom parameters may be set to control their
+  respective commands:
+  * set_user.block_alter_system = off (defaults to "on")
+  * set_user.block_copy_program = off (defaults to "on")
+  * set_user.block_log_statement = off (defaults to "on")
+  * set_user.superuser_allowlist = `'<role list>'`
+    * `<role list>` can contain any of the following:
+      * list of user roles (i.e. `<role1>, <role2>,...,<roleN>`)
+      * Group roles may be indicated by `+<roleN>`
+      * The wildcard character `*`
+  * set_user.nosuperuser_target_allowlist = `'<role list>'`
+    * `<role list>` can contain any of the following:
+      * list of user roles (i.e. `<role1>, <role2>,...,<roleN>`)
+      * Group roles may be indicated by `+<roleN>`
+      * The wildcard character `*`
+  * set_user.exit_on_error = off (defaults to "on")
+* To make use of the optional `set_user` and `reset_user` hooks, please refer to
+  the [hooks](#post-execution-hooks) section.
+
+## Description
+
+This PostgreSQL extension allows switching users and optional privilege
+escalation with enhanced logging and control. It provides an additional layer of
+logging and control when unprivileged users must escalate themselves to
+superuser or object owner roles in order to perform needed maintenance tasks.
+Specifically, when an allowed user executes `set_user(text)` or
+`set_user_u(text)`, several actions occur:
+
+* The current effective user becomes `rolename`.
+* The role transition is logged, with a specific notation if `rolename` is a
+  superuser.
+* If `set_user.block_alter_system` is set to "on", `ALTER SYSTEM` commands will
+  be blocked.
+* If `set_user.block_copy_program` is set to "on", `COPY PROGRAM` commands will
+  be blocked.
+* If `set_user.block_log_statement` is set to "on", `SET log_statement` and
+  variations will be blocked.
+* If `set_user.block_log_statement` is set to "on" and `rolename` is a database
+  superuser, the current `log_statement` setting is changed to "all", meaning
+  every SQL statement executed
+* If `set_user.superuser_audit_tag` is set, the string value will be appended to
+  `log_line_prefix` upon superuser escalation. All logs after superuser
+  escalation will be tagged with the value of `set_user.superuser_audit_tag`.
+  This value defaults to `'AUDIT'`.
+* If `set_user.exit_on_error` is set to "on", the backend process will exit on
+  ERROR during calls to set_session_auth().
+* [Post-execution hook](#post_set_user_hook)  for `set_user` is called if it is
+  set.
+
+Only users with `EXECUTE` permission on `set_user_u(text)` may escalate to
+superuser. Additionally, all rules in [Superuser
+Allowlist](#set_usersuperuser_allowlist-rules-and-logic)
+apply to `set_user.superuser_allowlist` and `set_user_u(text)`.
+
+Postgres roles calling `set_user(text)` can only transition to roles listed or
+included in `set_user.nosuperuser_target_allowlist` (defaults to all roles).
+Additionally the logic in [Nosuperuser
+Allowlist](#set_usernosuperuser_target_allowlist-rules-and-logic) applies to
+`current_user` when `set_user()` is invoked.
+
+Additionally, with `set_user('rolename','token')` the `token` is stored for the
+lifetime of the session.
+
+When finished with required actions as `rolename`, the `reset_user()` function
+is executed to restore the original user. At that point, these actions occur:
+
+* Role transition is logged.
+* `log_statement` setting is set to its original value.
+* Blocked command behaviors return to normal.
+* [Post-execution hook](#post_reset_user_hook) for `reset_user` is called if it
+  is set.
+
+If `set_user`, was provided with a `token`, then `reset_user('token')` must be
+called instead of `reset_user()`:
+
+* The provided `token` is compared with the stored token.
+* If the tokens do not match, or if a `token` was provided to `set_user` but not
+  `reset_user`, an ERROR occurs.
+
+When set_session_auth(text) is called, the effective session and current user is
+switched to the rolename supplied, irrevocably. Unlike set_user() or set_user_u(),
+it does not affect logging nor allowed statements. If `set_user.exit_on_error` is
+"on" (the default), and any error occurs during execution, a FATAL error is thrown
+and the backend session exits.
+
+### `set_user` Usage
+
+Typical use of the `set_user` extension is as follows:
+
+#### `GRANT EXECUTE` to Functions
+
+In order to make use of the `set_user` functions, some database roles must be
+able to execute the functions. Allow these privileges by `GRANT`ing `EXECU
