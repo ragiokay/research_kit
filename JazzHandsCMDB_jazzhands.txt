@@ -1,0 +1,11 @@
+Repository: https://github.com/JazzHandsCMDB/jazzhands
+Files: README.JazzHands, aaa, database, doc, javascript, krbsync, management, perllib, poll, support, zonegen
+
+--- README CONTENT ---
+need to setup properties
+ - root company id
+ - optional:
+ 	- default mname 
+ 	- default rname
+ 	- default nameservers (optional)
+ - default domain

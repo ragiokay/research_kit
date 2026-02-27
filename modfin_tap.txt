@@ -1,0 +1,8 @@
+Repository: https://github.com/modfin/tap
+Files: .gitignore, Dockerfile, LICENSE, Makefile, README.md, indicator, interface, math, overlay, simple, taptest
+
+--- README CONTENT ---
+# tap
+Technical Analysis for Postgres
+
+Modeled after Tulip indicators

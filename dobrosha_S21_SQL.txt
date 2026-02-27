@@ -1,0 +1,6 @@
+Repository: https://github.com/dobrosha/S21_SQL
+Files: 0_SQL_BootCamp, README.md
+
+--- README CONTENT ---
+# S21_SQL
+SQL projects in School21 (BootCamp, team projects)

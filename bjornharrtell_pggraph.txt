@@ -1,0 +1,10 @@
+Repository: https://github.com/bjornharrtell/pggraph
+Files: README.md, dijkstra.sql, dijkstra2.sql, schema.sql
+
+--- README CONTENT ---
+pggraph
+=======
+
+Ported Dijkstra's Algorithm from http://hansolav.net/sql/graphs.html#dijkstra to PL/pgSQL.
+
+

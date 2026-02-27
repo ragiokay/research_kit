@@ -1,0 +1,21 @@
+Repository: https://github.com/norBIT/alkisimport
+Files: .gitattributes, .gitignore, 13068.prj, 131466.prj, 131467.prj, 131468.prj, LICENSE, Makefile, README.md, about.ui, alkis-clean.sql, alkis-compat.sql, alkis-functions.sql, alkis-import.cmd, alkis-import.sh, alkis-inherit.sql, alkis-init.sql, alkis-po-tables.sql, alkis-punktsignaturen.sql, alkis-schema.37.gfs, alkis-schema.gfs, alkis-schema.sql, alkis-trigger.sql, alkis-update.sql, alkis-wertearten-nrw.sql, alkis-wertearten.sql, alkisImport.py, alkisImportDlg.ui, cleanGeometry.sql, custom, ffdate.py, logo.ico, logo.svg, nas2alb-functions.sql, ntv2berlin20130508.GSB, postclean.d, postcreate.d, postinherit.d, postinstall.bat, postprocessing.d, postupdate.d, preprocessing.d, preremove.bat, quittierung.py, re, refilter.py, setup.hint
+
+--- README CONTENT ---
+# norGIS ALKIS Import
+
+norGIS ALKIS Import ist ein Frontend zum Import ALKIS über den [NAS-Treiber in
+GDAL/OGR](http://www.gdal.org/drv_nas.html) in PostgreSQL/PostGIS.
+
+Funktion:
+* Anlegen des Datenbankmodells
+* Import einer oder mehrere NAS-Dateien oder ganzer Verzeichnisse über GDAL/OGR
+* Protokollierung und Fortschrittsanzeige
+* Vorbereitung der graphischen Darstellung nach [GeoInfoDok](http://www.adv-online.de/AAA-Modell/Dokumente-der-GeoInfoDok/) (insb. Ableitungsregeln des Signaturkatalog)
+* Aufbereitung der Liegenschaftsbuchdaten
+
+Die graphische Darstellung selbst erfolgt mit weiterer Software:
+* [QGIS-Plugin zum Import in QGIS-Projekte und zur Erzeugung von UMN-Mapfiles](http://www.norbit.de/75/) (GPLv2)
+* [Darstellung in AutoCAD & BricsCAD](http://www.norbit.de/76/) (proprietär)
+
+[Homepage](http://www.norbit.de/68/), Lizenz: [GPLv2](http://www.gnu.org/licenses/old-licenses/gpl-2.0.en.html),

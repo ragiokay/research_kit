@@ -1,0 +1,105 @@
+Repository: https://github.com/truthly/pg-cbor
+Files: .gitignore, COMMENTS, FUNCTIONS, LICENSE, Makefile, README.md, TYPES, cbor--1.0--1.1.sql, cbor--1.0.sql, cbor--1.1--1.2.sql, cbor--1.1.sql, cbor--1.2.sql, cbor.control, complain_header.sql, expected, forward_declarations.sql, sql
+
+--- README CONTENT ---
+<h1 id="top">🧬🐘<code>cbor</code></h1>
+
+1. [About](#about)
+1. [Dependencies](#dependencies)
+1. [Installation](#installation)
+1. [Usage](#usage)
+1. [API](#api)
+    1. [cbor.to_jsonb()]
+    1. [cbor.to_jsonb_array()]
+1. [Internal types](#internal-types)
+    1. [next_state]
+1. [Internal functions](#internal-functions)
+    1. [cbor.next_item()]
+    1. [cbor.next_array()]
+    1. [cbor.next_map()]
+    1. [cbor.next_indefinite_array()]
+    1. [cbor.next_indefinite_map()]
+    1. [cbor.next_indefinite_byte_string()]
+    1. [cbor.next_indefinite_text_string()]
+    1. [cbor.next_float_half()]
+    1. [cbor.next_float_single()]
+    1. [cbor.next_float_double()]
+1. [Examples](#examples)
+    1. [Positive/Unsigned integer (major type 0)](#positive-unsigned-integer)
+        1. [Additional information 0..23](#positive-unsigned-integer-0-23)
+        1. [Additional information 24](#positive-unsigned-integer-24)
+        1. [Additional information 25](#positive-unsigned-integer-25)
+        1. [Additional information 26](#positive-unsigned-integer-26)
+        1. [Additional information 27](#positive-unsigned-integer-27)
+    1. [Negative integer (major type 1)](#negative-integer)
+        1. [Additional information 0..23](#negative-integer-0-23)
+        1. [Additional information 24](#negative-integer-24)
+        1. [Additional information 25](#negative-integer-25)
+        1. [Additional information 26](#negative-integer-26)
+        1. [Additional information 27](#negative-integer-27)
+    1. [Byte string (major type 2)](#byte-string)
+        1. [Additional information 0..23](#byte-string-0-23)
+        1. [Additional information 24](#byte-string-24)
+        1. [Additional information 25](#byte-string-25)
+        1. [Additional information 26](#byte-string-26)
+        1. [Additional information 27](#byte-string-27)
+        1. [Additional information 31](#byte-string-31)
+    1. [Text string (major type 3)](#text-string)
+        1. [Additional information 0..23](#text-string-0-23)
+        1. [Additional information 24](#text-string-24)
+        1. [Additional information 25](#text-string-25)
+        1. [Additional information 26](#text-string-26)
+        1. [Additional information 27](#text-string-27)
+        1. [Additional information 31](#text-string-31)
+    1. [Array of data items (major type 4)](#array-of-data-items)
+        1. [Additional information 0..23](#array-of-data-items-0-23)
+        1. [Additional information 24](#array-of-data-items-24)
+        1. [Additional information 25](#array-of-data-items-25)
+        1. [Additional information 26](#array-of-data-items-26)
+        1. [Additional information 27](#array-of-data-items-27)
+        1. [Additional information 31](#array-of-data-items-31)
+    1. [Map of pairs of data items (major type 5)](#map-of-pairs-of-data-items)
+        1. [Additional information 0..23](#map-of-pairs-of-data-items-0-23)
+        1. [Additional information 24](#map-of-pairs-of-data-items-24)
+        1. [Additional information 25](#map-of-pairs-of-data-items-25)
+        1. [Additional information 26](#map-of-pairs-of-data-items-26)
+        1. [Additional information 27](#map-of-pairs-of-data-items-27)
+        1. [Additional information 31](#map-of-pairs-of-data-items-31)
+    1. [Semantic tag (major type 6)](#semantic-tag)
+    1. [Primitives (major type 7)](#primitives)
+        1. [False](#false)
+        1. [True](#true)
+        1. [Null](#null)
+        1. [Undefined](#undefined)
+        1. [Simple value](#simple-value)
+        1. [IEEE 754 half-precision float](#half-float)
+        1. [IEEE 754 single-precision float](#single-float)
+        1. [IEEE 754 double-precision float](#double-float)
+        1. [IEEE 754 Infinity float](#float-infinity)
+        1. [IEEE 754 NaN float](#float-nan)
+        1. [Break control code](#break-control-code)
+
+[cbor.to_jsonb()]: #to-jsonb
+[cbor.to_jsonb_array()]: #to-jsonb-array
+[next_state]: #next-state
+[cbor.next_item()]: #next-item
+[cbor.next_array()]: #next-array
+[cbor.next_map()]: #next-map
+[cbor.next_indefinite_array()]: #next-indefinite-array
+[cbor.next_indefinite_map()]: #next-indefinite-map
+[cbor.next_indefinite_byte_string()]: #next-indefinite-byte-string
+[cbor.next_indefinite_text_string()]: #next-indefinite-text-string
+[cbor.next_float_half()]: #next-float-half
+[cbor.next_float_single()]: #next-float-single
+[cbor.next_float_double()]: #next-float-double
+
+<h2 id="about">1. About</h2>
+
+`cbor` is a pure SQL [PostgreSQL] extension decoding the The Concise Binary Object Representation ([CBOR]) data format ([RFC 7049]) into [JSON].
+
+This project was created as a spin-off from the [🔐🐘webauthn] project,
+and is now [used by it](https://github.com/truthly/pg-webauthn/blob/master/FUNCTIONS/cose_ecdha_to_pkcs.sql#L9) to decode [WebAuthn] CBOR objects.
+
+Since CBOR is loosely based on JSON, most CBOR data item types can be unambiguously translated to JSON.
+
+The arguably most important feature of CBOR is it's ability to **R**epresent **B**inary **O**bjects in a **C**oncise way,

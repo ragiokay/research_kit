@@ -1,0 +1,8 @@
+Repository: https://github.com/kplian/GEMA-KPLIAN
+Files: README.md, config_util.txt, ejemplo_firephp.php, index.php, lib, log.txt, pxp, reportes_generados, sis_almacenes, sis_generador, sis_mantenimiento, sis_organigrama, sis_parametros, sis_presupuestos, sis_seguridad, sistemas.txt, sistemas.txt_r
+
+--- README CONTENT ---
+GEMA-KPLIAN
+===========
+
+SISTEMA DE MANTENIMIENTO- KPLIAN

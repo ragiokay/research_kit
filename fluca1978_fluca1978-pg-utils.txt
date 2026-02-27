@@ -1,0 +1,8 @@
+Repository: https://github.com/fluca1978/fluca1978-pg-utils
+Files: .gitignore, Docker, FAQ.md, LICENSE, PWC, README, ansible, books, bsdmag, emacs, examples, logos, sh, slides
+
+--- README CONTENT ---
+This repository contains my material about PostgreSQL, mainly scripts, examples and slides to teach and explain PostgreSQL features at events, meetings and courses.
+
+All the stuff in this repository is released under a BSD like license, please read
+the LICENSE text file for further information.

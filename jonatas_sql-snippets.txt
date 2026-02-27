@@ -1,0 +1,52 @@
+Repository: https://github.com/jonatas/sql-snippets
+Files: .env.example, .github, .gitignore, 1k_limit.sql, README.md, Rakefile, alter_column.sql, available_extensions.sql, bitrate.sql, bollinger_bands.sql, cagg-refresh-cascade.sql, cagg_multiple_hypertables.sql, caggs-refresh-check.sql, caggs-with-custom-views.sql, caggs.sql, caggs_cascade.sql, caggs_cascade_candlestick.sql, caggs_cascade_minimal.sql, caggs_cascade_time_zones.sql, caggs_json.sql, caggs_notify.sql, caggs_notify2.sql, caggs_pairs.sql, caggs_partial_refresh.sql, caggs_scaled.sql, caggs_size.sql, chunk_skipping.sql, compression.sql, corr.sql, correlation_matrix.sql, cube.sql, distributed_hypertable.sql, docker-compose.yml, drop_constraint.sql, events_merging_poc.sql, frequency.sql, full_outer_join_hypertables.sql, global_warming.sql, hcaggs-slow.sql, histogram.sql, hypercore.sql, hypertable_model.sql, hypertable_trigger.sql, interpolate.sql, interpolated_delta.sql, interpolated_time.sql, job.sql, jobs.sql, lttb_all.sql, massive_distributed_inserts.sql, massive_inserts.sql, min_caggs.sql, mkdocs.yaml, move_data.sql, notify.sql, ohlcv.sql, pages.sql, persian_calendar_caggs.sql, pgai_generated_vector_column.sql, pivot.sql, poc_100k_hypertables.sql, psql_cmd.sh, queries.sql, query_combine_two_hypertables.sql, retention.sql, run_timescale_docker.sh, secondary_massive_inserts.sql, segment.sql, sensors.sql, skip_scan_example.sql, start_timescale.sh, swap_finance.sql, tables-types-exploration.sql, temperature_series.sql, time_difference.sql, time_difference_count.sql, timeline.sql, timevector.sql, toolkit.sql, trigger_before_insert.sql, unformatted.sql, window_lag.sql, year_chunk.sql
+
+--- README CONTENT ---
+# SQL Snippets
+
+This is my personal collection of SQL examples and proof-of-concept files, specifically focused on **TimescaleDB** features and capabilities. The repository features a diverse range of SQL files demonstrating time-series data handling, hypertables, continuous aggregates, and other TimescaleDB-specific functionality.
+
+## Quick Start
+
+1. **Start TimescaleDB**: Use the Docker setup to run TimescaleDB locally:
+   ```bash
+   ./run_timescale_docker.sh
+   ```
+
+2. **Load environment**: Source the environment variables:
+   ```bash
+   source .env
+   ```
+
+3. **Run any SQL snippet**: Use the helper script to execute snippets:
+   ```bash
+   ./psql_cmd.sh <filename.sql>
+   ```
+   
+   Example:
+   ```bash
+   ./psql_cmd.sh sensors.sql
+   ```
+
+## Environment Setup
+
+- **TimescaleDB Docker**: Uses `timescale/timescaledb-ha:pg17.4-ts2.21.3-all`
+- **Connection**: `postgres://postgres:password@localhost:5432/postgres`
+- **No pager**: All psql commands are configured to disable paging for better command-line experience
+
+## Learning Categories
+
+**TimescaleDB Core Features**: Files like `hypertable_model.sql`, `caggs.sql`, `compression.sql`, and `retention.sql` demonstrate the core TimescaleDB functionality including hypertables, continuous aggregates, compression policies, and data retention.
+
+**Time-Series Analytics**: Files such as `bollinger_bands.sql`, `correlation_matrix.sql`, `ohlcv.sql`, and `frequency.sql` showcase advanced time-series analysis techniques using TimescaleDB's analytical functions.
+
+**Background Jobs & Automation**: Examples like `job.sql`, `jobs.sql`, and various caggs files demonstrate TimescaleDB's background job system for automated data processing and maintenance.
+
+**Performance & Scale**: Files like `massive_distributed_inserts.sql`, `chunk_skipping.sql`, and `skip_scan_example.sql` provide insights into TimescaleDB's performance optimization features.
+
+## File Conventions
+
+- All SQL files are **self-contained** and can be executed independently
+- Each file includes necessary setup and demonstrates specific TimescaleDB features
+- Use `#file:run_timescale_docker.sh` reference for database connection in any new snippets
+- Focus on practical, real-world TimescaleDB use cases

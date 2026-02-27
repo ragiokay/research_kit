@@ -1,0 +1,133 @@
+Repository: https://github.com/woost/wust2
+Files: .gitignore, .idea, .travis.yml, .yarnrc, .zsh_completion, LICENSE, README.md, api, bench, build-woost-cli.sh, build.sbt, buildspec.yml, ci, cli, core, coursier, css, database, dbMigration, dbUtil, default.nix, docs, external, git-hooks, githubApp, gitterApp, graph, ids, manual-publish-docker.sh, new-version-tag.sh, production.nix, project, remotedev.sh, remotedevignore, screenshot.png, sdk, serviceUtil, slackApp, start, systemTest, util, webApp, webUtil, webUtilMacro, woost-cli
+
+--- README CONTENT ---
+# Woost
+[![Build Status](https://codebuild.eu-central-1.amazonaws.com/badges?uuid=eyJlbmNyeXB0ZWREYXRhIjoicDNUWjI3S0tjTlkrNTVmZnVEd0Q2eDhXUGxubER6dVQveEJNMjZxNFlGMS8wMTBScEF0UGptVlVJdlV6YWpZYnJUMi9DZ29Sd1h2NnEwdzkvaHh0Y3owPSIsIml2UGFyYW1ldGVyU3BlYyI6ImM5c2w4NnBMVmxBR00xdzgiLCJtYXRlcmlhbFNldFNlcmlhbCI6MX0%3D&branch=master)](https://eu-central-1.console.aws.amazon.com/codesuite/codebuild/projects/Woost/history?region=eu-central-1)
+[![Join the chat at https://gitter.im/wust2/Lobby](https://badges.gitter.im/wust2/Lobby.svg)](https://gitter.im/wust2/Lobby?utm_source=badge&utm_medium=badge&utm_campaign=pr-badge&utm_content=badge)
+
+A collaboration system with todo-list, kanban-board, chat and folders. Everything can be nested. For example a card in a kanban-board can contain a kanban-board itself.
+
+![Kanban Board](screenshot.png)
+
+# Rough Architecture
+A directed graph stored in postgres accessed via rpc-calls over websockets and binary serialization, visualized using reactive programming and a force-directed graph layout.
+
+# Building blocks
+* [scala](https://github.com/scala/scala)/[scala-js](https://github.com/scala-js/scala-js) (scala for backend, scala-js is scala compiled to javascript for the webApp. Allows to share code between both.)
+* [postgres](https://github.com/postgres/postgres) (relational database with views and stored procedures for graph traversal)
+* [flyway](https://github.com/flyway/flyway) (database migrations)
+* [quill](https://github.com/getquill/quill) (compile-time language integrated database queries for Scala)
+* [akka](https://github.com/akka/akka) (message passing in backend, websocket server)
+* [sloth](https://github.com/cornerman/sloth) (type safe rpc calls for implementing webApp-to-backend api)
+* [mycelium](https://github.com/cornerman/mycelium) (request, response and events over websockets)
+* [boopickle](https://github.com/suzaku-io/boopickle) (fast and boilerplate-free binary serialization, similar to protobuf. Used for webApp/backend communication)
+* [outwatch](https://github.com/outwatch/outwatch) (UI-library for reactive programming bindings to DOM-Nodes)
+* [d3](https://github.com/d3/d3) (visualization library, used for graph visualization and drag&drop)
+
+# Development
+Requirements:
+* sbt
+* docker, docker-compose
+* node, yarn
+* phantomjs
+* gcc and make
+
+_Note:_ `gcc/make` is not a direct requierement of this project, but some `npm` packages requiere a C compiler. You will most probably notice that if you get a runtime exception from `npm`.
+
+Starting all needed services in docker (e.g. postgres with initialization) and run sbt with corresponding environment variables:
+```
+$ ./start sbt
+```
+
+In the sbt prompt, you can then start watching sources and recompile while developing:
+```
+> dev
+```
+
+If you are only developing the webApp, you can also skip recompilation of the backend:
+```
+> devf
+```
+
+Access wust via http://localhost:12345
+
+The start script is the central script for developers.
+From here, you can also run db migrations, access psql, run tests or start a production stack with test settings:
+```
+start < sbt [app], migrate [app], psql <options>, pgcli [app], pgdump, pgrestore <file>, pgclean, prod, prod.http, prod.slack, test, test.postgres, test.integration >
+```
+
+## Developing database migrations
+
+Test migration in transaction, then rollback.
+```sql
+begin;
+
+alter table ...;
+drop table ...;
+
+\d+ yourtable;
+\dt public.*;
+
+rollback;
+```
+
+Run sql from vim:
+```vimscript
+:w !docker exec -i devcore_postgres_1 psql -h localhost -U wust -p 5432
+```
+
+## Developing database tests
+```bash
+find dbMigration/core/{sql,tests} | entr -ncs 'sbt dbMigration/docker && ./start test.postgres'
+```
+
+## Watching and running particular tests
+```sbt
+~[project]/testOnly *[Suite or Pattern]* -- -z [name]
+```
+e.g.
+```sbt
+~graphJVM/testOnly *GraphSpec* -- -z "topological before"
+```
+
+## Database performance measurement
+For more accurate measurements, set cpu to fixed frequency:
+```bash
+sudo cpupower frequency-set -g performance
+sudo cpupower frequency-set -u 3GHz
+```
+and disable multithreading in postgres:
+```sql
+SET max_parallel_workers_per_gather = 0;
+```
+
+
+function stats (only activated in dev, requires `track_functions=all`)
+```sql
+select funcname, calls, total_time, total_time/calls as total_avg, self_time, self_time/calls as self_avg from pg_stat_user_functions order by self_time DESC;
+```
+
+to clean the stats:
+```sql
+select pg_stat_reset();
+```
+
+function explanation via auto explainer:
+```sql
+LOAD 'auto_explain';
+SET auto_explain.log_min_duration = 0; -- if too many small queries are explained, raise this value
+SET auto_explain.log_nested_statements = ON;
+-- helpful for the visualizer
+set auto_explain.log_format = json;
+set auto_explain.log_verbose = true;
+set auto_explain.log_buffers = true;
+```
+The explanations will appear in the log.
+
+Explanation visualizer: https://dalibo.github.io/pev2
+
+## watching database content
+```bash
+watch 'echo "SELECT * from node; select * from edge;" | docker exec -i d

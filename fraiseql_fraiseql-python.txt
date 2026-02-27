@@ -1,0 +1,128 @@
+Repository: https://github.com/fraiseql/fraiseql-python
+Files: .cargo, .claude, .cleanup-plan.md, .clippy.toml, .docker, .dockerignore, .editorconfig, .env.example, .env.test, .github, .gitignore, .markdownlint.json, .pre-commit-config.yaml, .pre-commit-config.yaml.backup, .readthedocs.yml, .rustfmt.toml, .secrets.baseline, .trivyignore, .vale.ini, .vale, .vscode-extension, .vscode, .yamllint.yaml, CHANGELOG.md, CODE_OF_CONDUCT.md, COMPLIANCE, CONTRIBUTING.md, Dockerfile, LICENSE, Makefile, Makefile.test, QA-REPORT-20251217.md, README.md, RELEASE_NOTES.md, SECURITY.md, SECURITY_VULNERABILITIES.md, TODO_20260206.md, benches, benchmarks, deploy, dev, docker-compose.kms-test.yml, docker-compose.prod.yml, docker-compose.yml, docker, docs, examples, fraiseql_rs, grafana, migrations, mkdocs.yml, monitoring, performance, pyproject.toml, rust-toolchain.toml, scripts, sql, src, templates, tests, tools, tox.ini, ty.toml, uv.lock
+
+--- README CONTENT ---
+# FraiseQL
+
+[![Quality Gate](https://github.com/fraiseql/fraiseql-python/actions/workflows/ci.yml/badge.svg?branch=dev)](https://github.com/fraiseql/fraiseql-python/actions/workflows/ci.yml)
+[![Documentation](https://github.com/fraiseql/fraiseql-python/actions/workflows/docs.yml/badge.svg?branch=dev)](https://github.com/fraiseql/fraiseql-python/actions/workflows/docs.yml)
+[![Release](https://img.shields.io/github/v/release/fraiseql/fraiseql-python)](https://github.com/fraiseql/fraiseql-python/releases/latest)
+[![Python](https://img.shields.io/badge/Python-3.13+-blue.svg)](https://www.python.org/downloads/)
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
+
+**v1.9.17** | **Stable** | **Rust-Powered GraphQL for PostgreSQL**
+
+**Python**: 3.13+ | **PostgreSQL**: 13+
+
+---
+
+## GraphQL for the LLM era. Simple. Powerful. Rust-fast
+
+PostgreSQL returns JSONB. Rust transforms it. Zero Python overhead.
+
+```python
+# Complete GraphQL API in 15 lines
+import fraiseql
+from fraiseql.fastapi import create_fraiseql_app
+
+@fraiseql.type(sql_source="v_user", jsonb_column="data")
+class User:
+    """A user in the system.
+
+    Fields:
+        id: Unique user identifier
+        name: User's full name
+        email: User's email address
+    """
+    id: int
+    name: str
+    email: str
+
+@fraiseql.query
+async def users(info) -> list[User]:
+    """Get all users."""
+    db = info.context["db"]
+    return await db.find("v_user")
+
+app = create_fraiseql_app(
+    database_url="postgresql://localhost/mydb",
+    types=[User],
+    queries=[users]
+)
+```
+
+---
+
+## 📌 FraiseQL Versions
+
+FraiseQL has two versions with overlapping but complementary strengths:
+
+### v1.9.16 (This Repository: `fraiseql-python`)
+
+**Python framework with integrated Rust pipeline**
+
+- ✅ **Stable, production-ready** (v1.9.16)
+- 🐍 **Python 3.13+ native** - write schema in Python decorators
+- 🚀 **Rust pipeline included** - 7-10x faster JSON transformation
+- 📡 **FastAPI runtime** - immediate deployment, hot reload, development-friendly
+- 🗄️ **PostgreSQL-only** - optimized for PostgreSQL expertise
+- 🔄 **Iterative development** - no build step, rapid feedback loops
+
+**Best for:** Python teams, rapid iteration, existing PostgreSQL codebases, teams that want Rust performance without leaving Python ecosystem
+
+**Repository:** [fraiseql/fraiseql-python](https://github.com/fraiseql/fraiseql-python)
+
+### v2 (Separate Repository: `fraiseql`)
+
+**Compiled Rust engine with polyglot schema authoring**
+
+- 🚀 **Beta stage** (v2.0.0-alpha.2) - feature-complete, actively developed
+- 🔧 **16+ language support** - Python, TypeScript, Go, Java, Rust, etc. (same schema authoring experience)
+- ⚡ **Compile-time optimization** - build-time schema validation, zero-cost abstractions
+- 🛠️ **CLI compiler** - `fraiseql-cli compile schema.json`
+- 🗄️ **Multi-database** - PostgreSQL, MySQL, SQLite, SQL Server
+- 🎯 **Maximum performance** - no runtime interpretation, fully compiled
+
+**Best for:** Teams with multiple language ecosystems, multi-database requirements, compile-time optimization, polyglot teams
+
+**Repository:** [fraiseql/fraiseql](https://github.com/fraiseql/fraiseql)
+
+### Comparison
+
+| Aspect | v1.9.16 | v2 |
+|--------|---------|-----|
+| **Schema in Python** | ✅ Native | ✅ Supported (1 of 16+ languages) |
+| **Rust Performance** | ✅ Included | ✅ Full engine in Rust |
+| **PostgreSQL Support** | ✅ Full | ✅ Full + 3 others |
+| **Deployment Model** | Runtime (FastAPI) | Build-time (CLI compile) |
+| **Development Experience** | Hot reload, iterative | Compile step, maximum optimization |
+| **Status** | ✅ Stable | 🚀 Beta |
+| **Best Migration Path** | Native Python → v2 Python | Python → any language |
+
+> **If you're using Python:** Both versions work great! v1 for rapid iteration, v2 for compile-time guarantees and multi-DB future-proofing. Both are actively maintained.
+
+---
+
+## Why FraiseQL?
+
+- ⚡ **Rust Pipeline** - 7-10x faster JSON transformation, zero Python overhead
+- 🔒 **Secure by Design** - Explicit field contracts prevent data leaks
+- 🤖 **AI-Native** - LLMs generate correct code on first try
+- 💰 **Save $5-48K/year** - Eliminate Redis, Sentry, APM tools
+- 🔄 **GraphQL Cascade** - Automatic cache updates and side effect tracking
+- ✨ **Auto-populated mutations** - status, message, errors handled automatically (50-60% less boilerplate)
+- 🎯 **Auto-wired query params** - `where`, `orderBy`, `limit`, `offset` added automatically to list queries
+- 📝 **Auto-documentation** - Attribute docstrings become GraphQL descriptions automatically
+- 🔍 **Advanced filtering** - Full-text search, JSONB queries, array operations, regex
+- 🧠 **Vector search** - pgvector integration for semantic search, RAG, recommendations (6 distance operators)
+- 📋 **GraphQL compliant** - 85-90% GraphQL spec compliance with advanced fragment support
+
+---
+
+## Is This For You?
+
+**✅ Perfect if you:**
+
+- Build high-performance APIs with PostgreSQL
+- Want 7-10x faster JSON processing
+- Need 

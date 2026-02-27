@@ -1,0 +1,102 @@
+Repository: https://github.com/docteurklein/declarative-sql-migrations
+Files: .github, README.md, docker-compose.yaml, docker, example, src, test, test_init.sql
+
+--- README CONTENT ---
+# declarative-sql-migrations
+
+## what?
+
+A postgres migration tool based on diffing 2 schemata.
+
+### API
+
+```sql
+-- a type representing an alteration
+type alteration as (
+    type ddl_type,
+    ddl text,
+    details jsonb
+);
+
+-- execute or retries (exponential backoff with jitter) any statement that throws any given errors (sqlstates)
+procedure exec(
+    ddl text,
+    lock_timeout text = '50ms',
+    max_attempts int = 30,
+    cap_ms bigint = 60000,
+    base_ms bigint = 10,
+    sqlstates text[] default '{}'::text[] -- see https://www.postgresql.org/docs/current/errcodes-appendix.html
+);
+
+-- returns the set of all alterations to make "target" similar to "desired"
+function alterations(
+    desired text, -- the reference schema
+    target text, -- the schema to alter,
+    cascade bool default false, -- include "CASCADE" in emitted statements that support it
+) returns setof alteration
+strict parallel restricted;
+
+-- prints and optionally executes all alterations
+procedure migrate(
+    desired text, -- the reference schema
+    target text, -- the schema to alter
+    dry_run bool default true, -- only print
+    keep_data bool default false, -- do not emit "DROP" statements that remove data
+    cascade bool default false, -- include "CASCADE" in emitted statements that support it
+    lock_timeout text = '50ms',
+    max_attempts int = 30,
+    cap_ms bigint = 60000,
+    base_ms bigint = 10,
+    sqlstates text[] default '{}'::text[]
+);
+```
+
+## how?
+
+```shell
+psql -q -f example/desired.sql -f src/main.sql -c "call pgdiff.migrate('desired', 'target',
+    dry_run => true
+)"
+```
+
+## run tests
+
+```shell
+psql -q -f src/main.sql -f test_init.sql $(find test -name '*.sql' -printf ' -f %h/%f\n' | sort -V | xargs)
+```
+
+## example
+
+```sql
+set search_path to pgdiff;
+
+drop schema if exists desired cascade;
+create schema desired;
+
+create table desired.test1 (
+    test1_id int not null primary key,
+    name text unique not null default 1,
+    price int check (price > 0)
+);
+create index test1_name on desired.test1 (name);
+
+create table desired.test2 (
+    test2_id int not null primary key,
+    test1_id int not null references desired.test1 (test1_id) deferrable
+);
+
+drop schema if exists target cascade;
+
+select * from pgdiff.alterations('desired', 'target') a;
+
+-- create schema target                                                                                                            │ create schema              │ {"schema_name": "target"}
+-- create table target.test1 ()                                                                                                    │ create table               │ {"table_name": "test1", "schema_name": "target"}
+-- create table target.test2 ()                                                                                                    │ create table               │ {"table_name": "test2", "schema_name": "target"}
+-- alter table target.test1 add column name text not null default 1                                                                │ add column                 │ {"data_type": "text", "table_name": "test1", "column_name": "name", "is_nullable": "NO", "schema_name": "target", "column_default": "1"}
+-- alter table target.test1 add column price integer                                                                               │ add column                 │ {"data_type": "integer", "table_name": "test1", "column_name": "price", "is_nullable": "YES", "schema_name": "target", "column_default": null}
+-- alter table target.test2 add column test1_id integer not null                                                                   │ add column                 │ {"data_type": "integer", "table_name": "test2", "column_name": "test1_id", "is_nullable": "NO", "schema_name": "target", "column_default": null}
+-- alter table target.test1 add column test1_id integer not null                                                                   │ add column                 │ {"data_type": "integer", "table_name": "test1", "column_name": "test1_id", "is_nullable": "NO", "schema_name": "target", "column_default": null}
+-- alter table target.test2 add column test2_id integer not null                                                                   │ add column                 │ {"data_type": "integer", "table_name": "test2", "column_name": "test2_id", "is_nullable": "NO", "schema_name": "target", "column_default": null}
+-- alter table target.test1 add constraint test1_pkey PRIMARY KEY (test1_id)                                                       │ alter table add constraint │ {"table_name": "test1", "schema_name": "target", "constraint_name": "test1_pkey"}
+-- alter table target.test2 add constraint test2_pkey PRIMARY KEY (test2_id)                                                       │ alter table add constraint │ {"table_name": "test2", "schema_name": "target", "constraint_name": "test2_pkey"}
+-- alter table target.test1 add constraint test1_name_key UNIQUE (name)                                 

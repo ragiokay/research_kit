@@ -1,0 +1,8 @@
+Repository: https://github.com/dimensionaledge/cf_public
+Files: LICENSE.txt, README.md, lattices, lines, mapstyles, parallel, points, shapes, tutorials, utilities
+
+--- README CONTENT ---
+cf_public
+=========
+
+Public code foundry of Dimensional Edge

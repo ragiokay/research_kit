@@ -1,0 +1,16 @@
+Repository: https://github.com/pavlo-dudka/osm-pg-tests
+Files: .gitignore, LICENSE, README.md, bin, config.sh, data, exceptions, find.errors.sh, git-pull.bat, git-pull.sh, git-push.sh, load.data.into.db.sh, overpass, peirce.bat, peirce.now.bat, peirce, poly, publish.results.now.sh, publish.results.sh, recreate.db.sh, reload.data.into.sh, sql, test.endNodes.sh, test.highways.sh, test.non-uk.sh, test.railways.bat, test.railways.sh, test.translation.sh, transform.xml, update.min.pbf.sh, update.pbf.sh, validation.sh, web
+
+--- README CONTENT ---
+osm-pg-tests
+============
+
+Following folders and files expected in binaries-folder:
+<ul>
+  <li>osmosis-latest</li>
+  <li>md5sum.exe</li>
+  <li>osmconvert.exe</li>
+  <li>osmfilter.exe</li>
+  <li>osmupdate.exe</li>
+  <li>wget.exe</li>
+</ul>  

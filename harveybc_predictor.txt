@@ -1,0 +1,127 @@
+Repository: https://github.com/harveybc/predictor
+Files: .gitignore, LICENSE.txt, README.md, app, examples, ls_pred.bat, olap, optimizer_plugins, pipeline_plugins, predictor.bat, predictor.sh, predictor_plugins, preprocessor_plugins, pyproject.toml, requirements.txt, set_env.bat, set_env.sh, setup.py, target_plugins, tests, tools
+
+--- README CONTENT ---
+
+# Predictor
+
+## Description
+
+The predictor project is a comprehensive tool for timeseries prediction, equipped with a robust plugin architecture. This project allows for both local and remote configuration handling, as well as replicability of experimental results. The system can be extended with custom plugins for various types of neural networks, including artificial neural networks (ANN), convolutional neural networks (CNN), long short-term memory networks (LSTM), and transformer-based models. Examples of the aforementioned models are included alongside with historical EURUSD and other training data in the **examples** directory.
+
+## Installation Instructions
+
+To install and set up the predictor application, follow these steps:
+
+1. **Clone the Repository**:
+    ```bash
+    git clone https://github.com/harveybc/predictor.git
+    cd predictor
+    ```
+
+2. **Add the clonned directory to the Windows or Linux PYTHONPATH environment variable**:
+
+In Windows a close of current command line promp may be required for the PYTHONPATH varible to be usable.
+Confirm you added the directory to the PYTHONPATH with the following commands:
+
+- On Windows, run:
+    ```bash
+    echo %PYTHONPATH%
+    ```
+
+- On Linux, run:
+    ```bash
+    echo $PYTHONPATH 
+    ```
+If the clonned repo directory appears in the PYTHONPATH, continue to the next step. 
+
+3. **Create and Activate a Virtual Environment (Anaconda is required)**:
+
+    - **Using `conda`**:
+        ```bash
+        conda create --name predictor-env python=3.9
+        conda activate predictor-env
+        ```
+
+4. **Install Dependencies**:
+    ```bash
+    pip install --upgrade pip
+    pip install -r requirements.txt
+    ```
+
+5. **Build the Package**:
+    ```bash
+    python -m build
+    ```
+
+6. **Install the Package**:
+    ```bash
+    pip install .
+    ```
+
+7. **(Optional) Run the predictor**:
+    - On Windows, run the following command to verify installation (it uses all default valuex, use predictor.bat --help for complete command line arguments description):
+        ```bash
+        predictor.bat --load_config examples\config\phase_1\phase_1_ann_6300_1h_config.json
+        ```
+
+    - On Linux, run:
+        ```bash
+        sh predictor.sh --load_config examples\config\phase_1\phase_1_ann_6300_1h_config.json
+        ```
+
+8. **(Optional) Run Tests**:
+For pasing remote tests, requires an instance of [harveybc/data-logger](https://github.com/harveybc/data-logger)
+    - On Windows, run the following command to run the tests:
+        ```bash
+        set_env.bat
+        pytest
+        ```
+        pytest
+        ```
+
+9. **(Optional) Generate Documentation**:
+    - Run the following command to generate code documentation in HTML format in the docs directory:
+        ```bash
+        pdoc --html -o docs app
+        ```
+10. **(Optional) Install Nvidia CUDA GPU support**:
+
+Please read: [Readme - CUDA](https://github.com/harveybc/predictor/blob/master/README_CUDA.md)
+
+## Usage
+
+Example config json files are located in examples\config, for a list of individual parameters to call via CLI or in a config json file, use: **predictor.bat --help**
+
+After executing the prediction pipeline, the predictor will generate 4 files:
+- **output_file**: csv file, predictions for the selected time_horizon **(see defaults in app\config.py)**
+- **results_file**: csv file, aggregated results for the configured number of iterations of the training with the selected number of training epochs 
+- **loss_plot_file**: png image, the plot of error vs epoch for training and validation in the last iteration 
+- **model_plot_file**: png image, the plot of the used Keras model
+ 
+The application supports several command line arguments to control its behavior for example:
+
+```
+usage: predictor.bat --load_config examples\config\phase_1\phase_1_ann_6300_1h_config.json --epochs 100 --iterations 5
+```
+
+There are many examples of config files in the **examples\config directory**, also training data of EURUSD and othertimeseries in **examples\data** and the results of the example config files are set to be on **examples\results**, there are some scripts to automate running sequential predictions in **examples\scripts**.
+
+
+### Directory Structure
+
+```
+predictor/
+│
+├── app/                                 # Main application package
+│   ├── __init__.py                     # Package initialization
+│   ├── cli.py                          # Command-line interface handling
+│   ├── config.py                       # Default configuration values
+│   ├── config_handler.py               # Configuration management
+│   ├── config_merger.py                # Configuration merging logic
+│   ├── data_handler.py                 # Data loading and saving functions
+│   ├── data_processor.py               # Core data processing pipeline
+│   ├── main.py                         # Application entry point
+│   ├── plugin_loader.py                # Dynamic plugin loading system
+│   ├── reconstruction.py               # Data reconstruction utilities
+│   └── p

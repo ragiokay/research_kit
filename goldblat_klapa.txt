@@ -1,0 +1,78 @@
+Repository: https://github.com/goldblat/klapa
+Files: LICENSE, README.md, klapa.sql
+
+--- README CONTENT ---
+# Klapa
+Text patterns clustering in PostgreSQL
+
+## What is Klapa?
+**Klapa** (pronounced kla·pa /ˈkläpä/) is a relatively fast and efficient genuine algorithm to find patterns in a dataset of strings. 
+
+**Klapa**  allows clustering patterns from DB tables or the file-system and relies on PostgreSQL(>=11) to tackle performance issues that are common in  clustering combinatorics.
+
+## Motivation
+The ability the detect reoccurring textual patterns is useful in fields that require data investigation such as:
+- Log files analysis (anomalies detection, health monitoring)
+- Debugging trace files
+- Natural language processing (NLP)
+
+## Demo
+Assume you have the following strings and want to find the most common patterns:
+
+    - the black fox jumped over the bench
+    - the red fox walked over the river
+    - the yellow fox skipped the line
+    - one yellow fox saw a bird
+    - the yellow dog flipped over the pool
+    - the black cow flipped over the pool
+    - the black cat flipped over the pool
+    - the yellow dog flipped over the pool  
+
+**Klapa** clusters these strings into the following output (top 5 results):
+
+| p     | pattern                                 | occurrences | # words | sample                               |
+|-------|-----------------------------------------|-------------|--------|--------------------------------------|
+| 0.875 | the *?                                  | 7           | 1      | the black cat flipped over the pool  |
+| 0.75  | the * * * over the *?                   | 6           | 3      | the black cat flipped over the pool  |
+| 0.5   | the * * flipped over the pool *?        | 4           | 5      | the black cat flipped over the pool  |
+| 0.5   | * * fox *?                              | 4           | 1      | one yellow fox saw a bird            |
+| 0.5   | * yellow *?                             | 4           | 1      | one yellow fox saw a bird            |
+
+So it can be easily seen that for instance, the pattern `the * * * over the *?` appears in 75% of the strings (each asterisk represents a single word in its place, similar to \S in regex).
+
+
+## Installation
+1. The best way to install Klapa is to import the `klapa.sql` file into the chosen database.
+2.  Enable required extensions:
+`postgres=# CREATE EXTENSION intarray;`
+`postgres=# CREATE EXTENSION btree_gist;`
+3. If you want to analyze text files, enable the foreign data wrapper extension and create a "server":
+`postgres=# CREATE EXTENSION file_fdw;`
+`postgres=# CREATE SERVER file_fdw_server FOREIGN DATA WRAPPER file_fdw;`
+
+From there, you can start interacting with the `cluster_patterns` function.
+
+## Usage
+
+### Quick Start
+
+Cluster a text column in the database using default parameters:
+```sql
+postgres=# SELECT * FROM cluster_patterns(source_table_name => 'email.messages', source_table_column_name => 'subject')
+ ```
+
+Cluster a text file:
+```sql
+postgres=# SELECT * FROM cluster_patterns(source_file_name => '/var/log/postgresql/postgresql.log')
+```
+
+### Parameters
+
+- **source_file_name** - Full path to text file. Postgres user on OS should have read access to it. Either this field or `source_table_name` are mandatory per your data source type.
+- **source_table_name** - Table name that hold the column to cluster. Note that if this table is not in the same schema where the `cluster_patterns` function is installed you should provide the full path to schema and table in form of `'schema.tablename'`.
+- **source_table_column_name** - Column name that holds the strings to cluster. Mandatory when providing `source_table_name` parameter.
+- **tail_source_p** - Process only the last `x%` rows in the data source. Value of 1 will process the whole data source, while value of 0.1 will process only the last 10% of the rows. This is mostly useful when there's a need to inspect more recent data such as in with log files. If the data source is file, this parameter trims the last lines of the file, while if the data source is a database table, the function tails the last rows returned by the database in `select * from tablename` and might not reflect insertion, sequential or timestamp order. (default 0.1)
+- **words_range** - Define the range of words in the sentence the algorithm will take into account - start and last word positions, separated by a comma. Useful in log files when the strings are starting with a unique pattern (such as timestamp, server name or IP address) or when the lines don't hold relevant text after a certain position. Narrower range will reduce the possible words combination and will result in faster performance. (default '6,20')
+- **words_delimiter** - Regular expression that when matched is used to split sentences into words. Defaults characters are space and open square-brackets. (default '[\s\[]+')
+- **sample_p** - Percent of rows to analyze from the data source after performing the tail step. The rows are randomly chosen. (default 0.5).
+- **
